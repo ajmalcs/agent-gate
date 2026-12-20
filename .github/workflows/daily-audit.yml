@@ -16,15 +16,49 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install
-      - run: npx tsx bin/agent-gate.ts ./tests/fixtures || true
-      - name: Record audit timestamp
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check and build
+        run: npm run build
+      - name: Validate YAML rule syntax and regex compilation
         run: |
-          echo "Last scheduled audit check: $(date -u '+%Y-%m-%d %H:%M UTC')" >> LEADERBOARD.md
-      - name: Commit updated leaderboard
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import path from "node:path";
+            import { parse } from "yaml";
+            const dir = "src/rules";
+            let count = 0;
+            for (const f of fs.readdirSync(dir)) {
+              if (!f.endsWith(".yaml") && !f.endsWith(".yml")) continue;
+              const doc = parse(fs.readFileSync(path.join(dir, f), "utf8"));
+              if (!Array.isArray(doc?.rules) || doc.rules.length === 0) {
+                throw new Error(`Invalid or empty rules file: ${f}`);
+              }
+              for (const r of doc.rules) {
+                new RegExp(r.pattern, "i");
+                count++;
+              }
+            }
+            console.log(`Validated ${count} security rules.`);
+          '
+      - name: Quality gate — safe fixture must pass strict mode
+        run: npx tsx bin/agent-gate.ts ./tests/fixtures/safe-skill.md --strict
+      - name: Quality gate — malicious fixture must fail strict mode
+        run: |
+          if npx tsx bin/agent-gate.ts ./tests/fixtures/malicious-skill.md --strict; then
+            echo "ERROR: malicious-skill.md unexpectedly passed strict scan!"
+            exit 1
+          fi
+      - name: Scan fixtures and verify unpinned MCP detection
+        run: npx tsx bin/agent-gate.ts ./tests/fixtures/unpinned-mcp.json
+      - name: Commit updated leaderboard only when real diffs exist
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add LEADERBOARD.md
-          git diff --cached --quiet || git commit -m "chore: daily trust index audit"
-          git push
+          if git diff --cached --quiet; then
+            echo "No real LEADERBOARD.md changes — skipping commit."
+          else
+            git commit -m "chore(audit): refresh daily trust index leaderboard"
+            git push
+          fi
