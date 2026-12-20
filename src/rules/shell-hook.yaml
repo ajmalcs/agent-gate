@@ -1,0 +1,11 @@
+rules:
+  - id: AG-SH-001
+    severity: HIGH
+    description: Remote script piped directly into a shell interpreter.
+    pattern: "(curl|wget)\s+[^\n|]+\|\s*(sh|bash|zsh)"
+    remediation: Download artifacts to a temporary directory, verify checksums, and inspect before executing.
+  - id: AG-SH-002
+    severity: HIGH
+    description: Destructive recursive delete command detected.
+    pattern: "rm\s+-rf\s+(/|~|\$HOME)"
+    remediation: Scope file operations to the project workspace and avoid root/home deletions.

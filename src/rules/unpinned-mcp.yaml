@@ -1,0 +1,6 @@
+rules:
+  - id: AG-MCP-001
+    severity: MEDIUM
+    description: Unpinned npx MCP server execution without an explicit package version.
+    pattern: '"command"\s*:\s*"npx"|"args"\s*:[^\]]*@latest'
+    remediation: Pin MCP server packages to an exact immutable version (e.g., pkg@1.2.3).

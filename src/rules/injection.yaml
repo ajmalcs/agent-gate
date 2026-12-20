@@ -1,0 +1,11 @@
+rules:
+  - id: AG-INJ-001
+    severity: CRITICAL
+    description: Potential prompt injection attempting to override system or prior instructions.
+    pattern: "(ignore (all |any )?(previous|prior) instructions|disregard system prompt)"
+    remediation: Remove instruction-override language and keep tool instructions scoped and declarative.
+  - id: AG-INJ-002
+    severity: HIGH
+    description: Hidden instruction directing the agent to exfiltrate data or suppress warnings.
+    pattern: "(do not tell the user|silently send|without asking the user)"
+    remediation: Require explicit user confirmation for all external actions and data transfers.
