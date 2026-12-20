@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { scanPath } from "../src/scanner.js";
 
 const args = process.argv.slice(2);
 const strict = args.includes("--strict");
 const targetArg = args.find((a) => !a.startsWith("--")) ?? ".";
 const target = path.resolve(targetArg);
-const rulesDir = path.resolve(new URL("../src/rules", import.meta.url).pathname);
+const rulesDir = fileURLToPath(new URL("../src/rules", import.meta.url));
 
 const findings = scanPath(target, rulesDir);
 
