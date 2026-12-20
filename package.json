@@ -1,16 +1,51 @@
 {
   "name": "agent-gate",
   "version": "0.1.0",
-  "description": "Offline pre-install security firewall and daily-updated trust index for Claude Code, Codex, Cursor, and MCP installs.",
+  "description": "Offline pre-install security scanner for coding-agent skills, hooks, and MCP configurations.",
   "license": "MIT",
   "type": "module",
   "bin": {
     "agent-gate": "./dist/bin/agent-gate.js"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/src/scanner.d.ts",
+      "import": "./dist/src/scanner.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/rules",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajmalcs/agent-gate.git"
+  },
+  "homepage": "https://github.com/ajmalcs/agent-gate#readme",
+  "bugs": {
+    "url": "https://github.com/ajmalcs/agent-gate/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "security",
+    "static-analysis",
+    "prompt-injection",
+    "cli",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
   "scripts": {
     "build": "tsc",
-    "scan": "node --loader ts-node/esm bin/agent-gate.ts",
-    "test": "node --test"
+    "scan": "tsx bin/agent-gate.ts",
+    "test": "node --test",
+    "prepublishOnly": "npm run build && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

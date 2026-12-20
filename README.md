@@ -10,6 +10,10 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)](./package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](./tsconfig.json)
 
+<br />
+
+<img src="./assets/demo.svg" alt="agent-gate CLI scan demo" width="840" />
+
 </div>
 
 ---
@@ -21,15 +25,19 @@ Coding-agent skills, Markdown instruction files, and MCP server configs execute 
 ## Quickstart (under 60 seconds)
 
 ```bash
+# Zero-clone usage (once published to npm)
+npx agent-gate scan ./path/to/skill-or-mcp --strict
+
+# From source
 git clone https://github.com/ajmalcs/agent-gate.git
 cd agent-gate
 npm install && npm run build
 
 # Scan a safe fixture (strict mode exits 0 on pass)
-npx tsx bin/agent-gate.ts ./tests/fixtures/safe-skill.md --strict
+node dist/bin/agent-gate.js scan ./tests/fixtures/safe-skill.md --strict
 
 # Scan a malicious fixture (strict mode exits 1 on HIGH/CRITICAL findings)
-npx tsx bin/agent-gate.ts ./tests/fixtures/malicious-skill.md --strict
+node dist/bin/agent-gate.js scan ./tests/fixtures/malicious-skill.md --strict
 ```
 
 Example output:
@@ -89,13 +97,15 @@ npm run build        # compiles TypeScript into dist/
 
 ### CLI Usage & Flags
 ```text
-agent-gate [target] [--strict]
+agent-gate [scan] [target] [--strict] [--json]
 ```
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
+| `scan` | optional | Explicit subcommand alias (scanning runs with or without it). |
 | `target` | `.` | Path to a file or directory to scan (skips `node_modules`, `.git`, `dist`). |
 | `--strict` | off | Exit with code `1` if any `CRITICAL` or `HIGH` finding is reported. |
+| `--json` | off | Emit structured JSON (`{ target, findingCount, blocking, findings }`). |
 
 ### Rule Format Example
 Add a `.yaml` or `.yml` file inside `src/rules/`. Use **single-quoted** YAML strings for regex patterns so backslashes (`\.`, `\s`, `\|`, `\$`) are preserved verbatim under YAML 1.2:
@@ -113,17 +123,9 @@ Valid severities: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`.
 
 ### Running Tests & Verification
 ```bash
-# Build check
 npm run build
-
-# Safe fixture must exit 0
-npx tsx bin/agent-gate.ts ./tests/fixtures/safe-skill.md --strict
-
-# Malicious fixture must exit 1
-npx tsx bin/agent-gate.ts ./tests/fixtures/malicious-skill.md --strict
-
-# Unpinned MCP fixture check
-npx tsx bin/agent-gate.ts ./tests/fixtures/unpinned-mcp.json
+npm test
+npm pack --dry-run
 ```
 
 ## Roadmap

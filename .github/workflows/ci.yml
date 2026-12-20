@@ -15,4 +15,5 @@ jobs:
           node-version: "22"
       - run: npm install
       - run: npm run build
-      - run: npx tsx bin/agent-gate.ts ./tests/fixtures/safe-skill.md --strict
+      - run: npm test
+      - run: npm pack --dry-run

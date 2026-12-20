@@ -20,6 +20,8 @@ jobs:
         run: npm install
       - name: Type-check and build
         run: npm run build
+      - name: Quality gate — run automated tests
+        run: npm test
       - name: Validate YAML rule syntax and regex compilation
         run: |
           node --input-type=module -e '
@@ -41,16 +43,8 @@ jobs:
             }
             console.log(`Validated ${count} security rules.`);
           '
-      - name: Quality gate — safe fixture must pass strict mode
-        run: npx tsx bin/agent-gate.ts ./tests/fixtures/safe-skill.md --strict
-      - name: Quality gate — malicious fixture must fail strict mode
-        run: |
-          if npx tsx bin/agent-gate.ts ./tests/fixtures/malicious-skill.md --strict; then
-            echo "ERROR: malicious-skill.md unexpectedly passed strict scan!"
-            exit 1
-          fi
-      - name: Scan fixtures and verify unpinned MCP detection
-        run: npx tsx bin/agent-gate.ts ./tests/fixtures/unpinned-mcp.json
+      - name: Scan public MCP servers and regenerate LEADERBOARD.md
+        run: node scripts/audit-leaderboard.mjs
       - name: Commit updated leaderboard only when real diffs exist
         run: |
           git config user.name "github-actions[bot]"
@@ -59,6 +53,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No real LEADERBOARD.md changes — skipping commit."
           else
-            git commit -m "chore(audit): refresh daily trust index leaderboard"
+            git commit -m "chore(audit): refresh daily MCP trust index"
             git push
           fi

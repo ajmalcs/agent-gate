@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-label="agent-gate terminal scan demo">
+  <rect width="840" height="320" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="22" r="6" fill="#27c93f"/>
+  <text x="420" y="26" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">agent-gate — offline pre-install scan</text>
+  <line x1="0" y1="40" x2="840" y2="40" stroke="#21262d" stroke-width="1"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+    <text x="24" y="72" fill="#7ee787">$</text>
+    <text x="40" y="72" fill="#e6edf3">npx agent-gate scan ./tests/fixtures/safe-skill.md --strict</text>
+    <text x="24" y="96" fill="#7ee787">agent-gate: PASS — 0 findings in ./tests/fixtures/safe-skill.md</text>
+
+    <text x="24" y="136" fill="#7ee787">$</text>
+    <text x="40" y="136" fill="#e6edf3">npx agent-gate scan ./tests/fixtures/malicious-skill.md --strict</text>
+    <text x="24" y="160" fill="#ff7b72">[CRITICAL] AG-INJ-001</text>
+    <text x="200" y="160" fill="#c9d1d9">— malicious-skill.md:3 — prompt injection override</text>
+    <text x="24" y="182" fill="#ff7b72">[CRITICAL] AG-SEC-001</text>
+    <text x="200" y="182" fill="#c9d1d9">— malicious-skill.md:3 — reference to ~/.aws/credentials</text>
+    <text x="24" y="204" fill="#ffa657">[HIGH]     AG-INJ-002</text>
+    <text x="200" y="204" fill="#c9d1d9">— malicious-skill.md:3 — hidden exfiltration instruction</text>
+    <text x="24" y="226" fill="#ffa657">[HIGH]     AG-SH-001 </text>
+    <text x="200" y="226" fill="#c9d1d9">— malicious-skill.md:4 — remote script piped to bash</text>
+    <text x="24" y="256" fill="#ff7b72">agent-gate: 4 finding(s) detected. (exit 1)</text>
+
+    <text x="24" y="290" fill="#8b949e">Offline static analysis · 4 YAML rule packs · Node.js &gt;= 22</text>
+  </g>
+</svg>
